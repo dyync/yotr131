@@ -68,6 +68,21 @@ def wait_for_backend():
     return False
 
 
+VLLM_REQUEST_TIMEOUT = 30
+
+def wait_for_vllm():
+    start_time = time.time()
+    while time.time() - start_time < VLLM_REQUEST_TIMEOUT:
+        try:
+            print("genau")
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+            pass
+        print("zzz")
+        time.sleep(5)
+    print(f'zzz finished! trying to prompt again ...')
+    return True
+
+
 
 GLOBAL_VLLMS = []
 GLOBAL_FISH = []
@@ -1397,14 +1412,14 @@ def trellis_generate(image_prompt):
         print(f'[trellis_generate] vllm_stop_response: {vllm_stop_response} ...')
         logging.info(f'[trellis_generate] vllm_stop_response: {vllm_stop_response} ...')
 
-        print(f'[llm_prompt] >> got response != 200 ... stopping video ...')
-        logging.info(f'[llm_prompt] >> got response != 200 ... stopping video ...')
+        print(f'[trellis_generate] >> got response != 200 ... stopping video ...')
+        logging.info(f'[trellis_generate] >> got response != 200 ... stopping video ...')
         container_video_stop_response = requests.post(BACKEND_URL, json={
             "method":"restart",
             "model":"container_video"
         }, timeout=60)
-        print(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
-        logging.info(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
+        print(f'[trellis_generate] >> container_video_stop_response: {container_video_stop_response}')
+        logging.info(f'[trellis_generate] >> container_video_stop_response: {container_video_stop_response}')
 
 
         print(f'[trellis_generate] IMAGE_URL ... {IMAGE_URL}')
@@ -2148,10 +2163,40 @@ def llm_prompt(*params):
             res_json = response.json()        
             print(f' !?!?!?!? [llm_prompt] GOT RES_JSON: llm_prompt SELECTED_MODEL_ID: {res_json} ')
             logging.info(f'!?!?!?!? [llm_prompt] GOT RES_JSON: {res_json} ')
+            # to fix 200 to 400 in xoo image
             if res_json["result_status"] != 200:
                 print(f' !?!?!?!? [llm_prompt] res_json["result_status"] != 200: {res_json} ')
                 logging.exception(f'[llm_prompt] Response Error: {res_json["result_data"]}')
                 return f'{res_json}'
+            if 'No model loaded' in res_json["result_data"]:
+                print(f' !?!?!?!? [llm_prompt] no model found! reloading ... ')
+                logging.info(f'!?!?!?!? no model found! reloading ... ')
+                vllm_start_response = requests.post(BACKEND_URL, json={
+                    "method":"load",
+                    "vllmcontainer":"container_vllm_xoo",
+                    "image":"xoo4foo/zzvllm52:latest",
+                    "port":1370,
+                    "model":"Qwen/Qwen2.5-1.5B-Instruct",
+                    "tensor_parallel_size":1,
+                    "gpu_memory_utilization":0.7,
+                    "max_model_len":4096
+                }, timeout=60)
+
+                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ... trying to prompt again in 30 sec ..')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ... trying to prompt again in 30 sec ..')
+                # to fix with VRAM usage von ubuntu cmds..
+                if wait_for_vllm():
+                    response = requests.post(BACKEND_URL, json={
+                        "method":"generate",
+                        "model":SELECTED_MODEL_ID,
+                        "vllmcontainer":getattr(req_params, "vllmcontainer", DEFAULTS_PROMPT["vllmcontainer"]),
+                        "port":getattr(req_params, "port", DEFAULTS_PROMPT["port"]),
+                        "prompt": getattr(req_params, "prompt", DEFAULTS_PROMPT["prompt"]),
+                        "top_p":getattr(req_params, "top_p", DEFAULTS_PROMPT["top_p"]),
+                        "temperature":getattr(req_params, "temperature", DEFAULTS_PROMPT["temperature"]),
+                        "max_tokens":getattr(req_params, "max_tokens", DEFAULTS_PROMPT["max_tokens"])
+                    }, timeout=REQUEST_TIMEOUT)
+                
             return f'{res_json["result_data"]}'
         else:
             logging.exception(f'[llm_prompt] Request Error: {response}')
