@@ -2805,29 +2805,6 @@ def create_app():
                     trellis_input
                 )
 
-
-                btn_trellis_generate.submit(
-                    get_trellis_image_path,
-                    trellis_input,
-                    trellis_input_path
-                ).then(
-                    lambda: gr.update(visible=False), 
-                    None, 
-                    trellis_input
-                ).then(
-                    lambda: gr.update(visible=True), 
-                    None, 
-                    trells_output
-                ).then(
-                    trellis_generate,
-                    trellis_input_path,
-                    [trells_output,trellis_output_path]
-                ).then(
-                    lambda: gr.update(visible=True), 
-                    None, 
-                    trellis_input
-                )
-
             with gr.TabItem("VIP", id=5):
 
                 with gr.Row(visible=False) as row_vip_out:
@@ -2872,19 +2849,6 @@ def create_app():
                 vip_generate,
                 [vip_image_input_path,vip_model,vip_ver_text],
                 [vip_output,vip_output_text]
-            )            
-            btn_vip_generate.submit(
-                get_vip_image_path,
-                vip_image_input,
-                vip_image_input_path
-            ).then(
-                lambda: gr.update(visible=True), 
-                None, 
-                row_vip_out
-            ).then(
-                vip_generate,
-                [vip_image_input_path,vip_model,vip_ver_text],
-                [vip_output,vip_output_text]
             )
         
         audio_transcribe_btn.click(
@@ -2900,31 +2864,8 @@ def create_app():
             [audio_model,audio_path,audio_device,audio_compute_type],
             audio_output
         )
-               
-        audio_transcribe_btn.submit(
-            lambda: gr.update(visible=True), 
-            None, 
-            row_audio_out
-        ).then(
-            get_audio_path,
-            audio_input,
-            [audio_output,audio_path]
-            ).then(
-            audio_transcribe,
-            [audio_model,audio_path,audio_device,audio_compute_type],
-            audio_output
-        )
        
         image_generate_btn.click(
-            lambda: gr.update(visible=True), 
-            None, 
-            row_image_out
-        ).then(
-            image_generate,
-            [image_model,image_prompt,image_device,image_compute_type],
-            image_output
-        )       
-        image_generate_btn.submit(
             lambda: gr.update(visible=True), 
             None, 
             row_image_out
@@ -2980,47 +2921,6 @@ def create_app():
             [video_image_output_path,video_input_prompt,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps],
             [video_output,video_output_path]
         )
-
-
-
-
-        btn_video_generate.submit(
-            get_video_image_path,
-            video_image_output,
-            video_image_output_path
-        ).then(
-            lambda: gr.update(visible=False), 
-            None, 
-            video_output
-        ).then(
-            lambda: gr.update(visible=False), 
-            None, 
-            video_input_upload
-        ).then(
-            lambda: gr.update(visible=True), 
-            None, 
-            video_image_output
-        ).then(
-            video_input_generate,
-            [video_input_toggle,video_input_prompt,video_input_upload,video_image_model,video_image_device,video_image_compute_type],
-            [video_image_output,video_image_output_path]
-        ).then(
-            lambda: gr.update(visible=True), 
-            None, 
-            video_output
-        ).then(
-            video_generate,
-            [video_image_output_path,video_input_prompt,video_model,video_device,video_compute_type,video_variant,video_decode_chunk_size,video_motion_bucket_id,video_noise_aug_strength,video_fps],
-            [video_output,video_output_path]
-        )
-
-
-
-
-
-
-
-
 
 
         with gr.Accordion(("System Stats"), open=True) as acc_system_stats:
@@ -3391,16 +3291,6 @@ def create_app():
         )        
 
         
-        input_search.submit(
-            search_models, 
-            input_search, 
-            [model_dropdown,input_search]
-        ).then(
-            lambda: gr.update(visible=True),
-            None, 
-            model_dropdown
-        )
-        
         btn_search.click(
             search_models, input_search, 
             [model_dropdown,input_search]
@@ -3568,9 +3458,7 @@ def create_app():
             llm_prompt_components.to_list(),
             [output_prompt]
         )
-
-     
-        btn_prompt.submit(
+        input_prompt.submit(
             lambda: gr.update(visible=True),
             None, 
             row_vllm_prompt_output
@@ -3579,6 +3467,8 @@ def create_app():
             llm_prompt_components.to_list(),
             [output_prompt]
         )
+
+
 
         fish_radio_timer2 = gr.Timer(6,active=True)
         fish_radio_timer2.tick(
