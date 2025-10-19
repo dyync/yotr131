@@ -1404,7 +1404,7 @@ def trellis_generate(image_prompt):
         print(f'[trellis_generate] starting ... image_prompt: {image_prompt}')
         logging.info(f'[trellis_generate] starting ... image_prompt: {image_prompt}')
         vllm_stop_response = requests.post(BACKEND_URL, json={
-            "method":"stop",
+            "method":"restart",
             "model":"container_vllm_xoo"
         }, timeout=60)
 
@@ -2056,25 +2056,15 @@ def llm_prompt(*params):
             logging.info(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
 
 
-            print(f'[llm_prompt] >> got response != 200 ... starting ...')
-            logging.info(f'[llm_prompt] >> got response != 200 ... starting ...')
-            vllm_start_response = requests.post(BACKEND_URL, json={
-                "method":"start",
-                "model":"container_vllm_xoo"
-            }, timeout=60)
-
-            print(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
-            logging.info(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
-            time.sleep(10)
             response = requests.post(VLLM_URL, json={
                 "method": "status"
             }, timeout=600)
 
-            print(f'[llm_prompt] response: {response} ...')
-            logging.info(f'[llm_prompt] response: {response} ...')
+            print(f'[llm_prompt] vllm status response: {response} ...')
+            logging.info(f'[llm_prompt] vllm status response: {response} ...')
 
 
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ START VLLM XOO ...')
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ LOAD MODEL VLLM XOO ...')
             vllm_start_response = requests.post(BACKEND_URL, json={
                 "method":"load",
                 "vllmcontainer":"container_vllm_xoo",
@@ -2087,51 +2077,7 @@ def llm_prompt(*params):
             }, timeout=60)
 
             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ...')
-
-
-            if response.status_code == 200:          
-                print(f'[llm_prompt] >> got response == 200 ... {response}')
-                logging.info(f'[llm_prompt] >> got response == 200 ... {response}')
-            else:
-                print(f'[llm_prompt] >> got response != 200 ... stopping video ...')
-                logging.info(f'[llm_prompt] >> got response != 200 ... stopping video ...')
-                container_video_stop_response = requests.post(BACKEND_URL, json={
-                    "method":"restart",
-                    "model":"container_video"
-                }, timeout=60)
-                print(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
-                logging.info(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
-
-
-                print(f'[llm_prompt] >> got response != 200 ... starting ...')
-                logging.info(f'[llm_prompt] >> got response != 200 ... starting ...')
-                vllm_start_response = requests.post(BACKEND_URL, json={
-                    "method":"start",
-                    "model":"container_vllm_xoo"
-                }, timeout=60)
-
-                print(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
-                logging.info(f'[llm_prompt] vllm_start_response: {vllm_start_response} ...')
-                time.sleep(20)
-                response = requests.post(VLLM_URL, json={
-                    "method": "status"
-                }, timeout=600)
-
-                print(f'[llm_prompt] response: {response} ...')
-                logging.info(f'[llm_prompt] response: {response} ...')
-                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ START VLLM XOO ...')
-                vllm_start_response = requests.post(BACKEND_URL, json={
-                    "method":"load",
-                    "vllmcontainer":"container_vllm_xoo",
-                    "image":"xoo4foo/zzvllm52:latest",
-                    "port":1370,
-                    "model":"Qwen/Qwen2.5-1.5B-Instruct",
-                    "tensor_parallel_size":1,
-                    "gpu_memory_utilization":0.87,
-                    "max_model_len":4096
-                }, timeout=60)
-
-                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ...')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ...')
 
 
         req_params = PromptComponents(*params)
@@ -3002,36 +2948,6 @@ def create_app():
                                         
 
                                         
-                                        start_btn = gr.Button("Start", scale=0)
-                                        stop_btn = gr.Button("Stop", scale=0)
-                                        delete_btn = gr.Button("Delete", scale=0, variant="stop")
-
-                                        start_btn.click(
-                                            docker_api,
-                                            [txt_lambda_start_helper,container_id],
-                                            [container_state]
-                                        ).then(
-                                            refresh_container,
-                                            outputs=[container_state]
-                                        )
-                                        
-                                        stop_btn.click(
-                                            docker_api,
-                                            [txt_lambda_stop_helper,container_id],
-                                            [container_state]
-                                        ).then(
-                                            refresh_container,
-                                            outputs=[container_state]
-                                        )
-
-                                        delete_btn.click(
-                                            docker_api,
-                                            [txt_lambda_delete_helper,container_id],
-                                            [container_state]
-                                        ).then(
-                                            refresh_container,
-                                            outputs=[container_state]
-                                        )
                             else:
                                 # Create unique ID for each tab
                                 tab_id = f"tab_{container["Id"][:12]}"
@@ -3079,37 +2995,6 @@ def create_app():
                                         
 
                                         
-                                        start_btn = gr.Button("Start", scale=0)
-                                        stop_btn = gr.Button("Stop", scale=0)
-                                        delete_btn = gr.Button("Delete", scale=0, variant="stop")
-
-                                        start_btn.click(
-                                            docker_api,
-                                            [txt_lambda_start_helper,container_id],
-                                            [container_state]
-                                        ).then(
-                                            refresh_container,
-                                            outputs=[container_state]
-                                        )
-                                        
-                                        stop_btn.click(
-                                            docker_api,
-                                            [txt_lambda_stop_helper,container_id],
-                                            [container_state]
-                                        ).then(
-                                            refresh_container,
-                                            outputs=[container_state]
-                                        )
-
-                                        delete_btn.click(
-                                            docker_api,
-                                            [txt_lambda_delete_helper,container_id],
-                                            [container_state]
-                                        ).then(
-                                            refresh_container,
-                                            outputs=[container_state]
-                                        )
-
                 with gr.Accordion(("Pipeline Container"), open=False, visible=True) as acc_vllm:
                     with gr.Tabs() as tabs3:
                         for container in docker_container_list_vllm_running:
@@ -3147,7 +3032,6 @@ def create_app():
                                     
                                     start_btn = gr.Button("Start", scale=0)
                                     stop_btn = gr.Button("Stop", scale=0)
-                                    delete_btn = gr.Button("Delete", scale=0, variant="stop")
 
                                     start_btn.click(
                                         docker_api,
@@ -3167,14 +3051,6 @@ def create_app():
                                         outputs=[container_state]
                                     )
                     
-                                    delete_btn.click(
-                                        docker_api,
-                                        [txt_lambda_delete_helper,container_id],
-                                        [container_state]
-                                    ).then(
-                                        refresh_container,
-                                        outputs=[container_state]
-                                    )
                         
             
             else:
