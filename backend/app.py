@@ -829,7 +829,7 @@ async def fnapi(request: Request):
             
                         response = requests.post(IMAGE_URL, json={
                             "method": "generate_image",
-                            "image_model": "stabilityai/stable-diffusion-2"",
+                            "image_model": "stabilityai/stable-diffusion-2",
                             "image_prompt": prompt,
                             "image_device": "cuda",
                             "image_compute_type": "torch.float16"
