@@ -2037,8 +2037,18 @@ def llm_prompt(*params):
                 "method": "status"
             }, timeout=600)
         except requests.RequestException as e:
-            print(f'[llm_prompt] >> request to VLLM_URL failed: {e}')
+            print(f'[llm_prompt] >> request to VLLM_URL failed: {e} ')
             logging.info(f'[llm_prompt] >> request to VLLM_URL failed: {e}')
+
+            container_vllm_xoo_restart_response = requests.post(BACKEND_URL, json={
+                "method":"restart",
+                "model":"container_vllm_xoo"
+            }, timeout=600)
+            print(f'[llm_prompt] >> container_vllm_xoo_restart_response: {container_vllm_xoo_restart_response}')
+            logging.info(f'[llm_prompt] >> container_vllm_xoo_restart_response: {container_vllm_xoo_restart_response}')
+
+            time.sleep(20)
+
 
 
         if response and response.status_code == 200:       
@@ -2051,7 +2061,7 @@ def llm_prompt(*params):
             container_video_stop_response = requests.post(BACKEND_URL, json={
                 "method":"restart",
                 "model":"container_video"
-            }, timeout=60)
+            }, timeout=600)
             print(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
             logging.info(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
 
@@ -2907,8 +2917,8 @@ def create_app():
         @gr.render(inputs=[container_state])
         def render_container(container_list):
             if container_list:
-                docker_container_list_sys_running = [c for c in container_list if c["Name"] in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]                
-                docker_container_list_vllm_running = [c for c in docker_container_list if c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+                docker_container_list_sys_running = [c for c in container_list if c["Name"] in [f'/container_redis',f'/container_backend', f'/container_frontend']]                
+                docker_container_list_vllm_running = [c for c in docker_container_list if c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend']]
                 
                 with gr.Accordion(("System Container"), open=False, visible=True) as acc_prompt:
                     with gr.Tabs() as tabs:
