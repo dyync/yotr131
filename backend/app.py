@@ -604,6 +604,12 @@ async def root():
 async def fnapi(request: Request):
     try:
         VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}/status'
+        IMAGE_URL = f'http://container_video:{os.getenv("VIDEO_PORT")}/generateimage'
+
+        req_data = await request.json()
+        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [docker] req_data > {req_data}')
+        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [docker] req_data > {req_data}')
+        
         if req_data["method"] == "vllm":
             
             try:
@@ -735,7 +741,7 @@ async def fnapi(request: Request):
                             print(f' * ! * ! * trying to load .... 8 ERRRRR')
                             return JSONResponse({"result_status": 520, "result_data": f'ERRRRRR 8'}) 
                             
-                VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}'
+                VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}/vllm'
                 print(f'trying request vllm with da URL: {VLLM_URL}')
                 try:
                     response = requests.post(VLLM_URL, json={
@@ -789,8 +795,67 @@ async def fnapi(request: Request):
             print(f'[llm_prompt] vllm status response: {response} ...')
             logging.info(f'[llm_prompt] vllm status response: {response} ...')
 
+        
+        if req_data["method"] == "image":
+            
+            try:
 
 
+                print(f'[image_generate] starting ...')
+                logging.info(f'[image_generate] starting ...')
+                container_vllm_xoo = client.containers.get("container_vllm_xoo")
+                container_vllm_xoo.stop()
+                print(f'[image_generate] xoo stopped! ...')
+                logging.info(f'[image_generate] xoo stopped! ...')
+
+
+                print(f'[image_generate] getting status ... ')
+                logging.info(f'[image_generate] getting status ... ')
+                
+                response = requests.post(IMAGE_URL, json={
+                    "method": "status"
+                }, timeout=600)
+
+                if response.status_code == 200:          
+                    print(f'[image_generate] >> got response == 200 ... building json ... {response}')
+                    logging.info(f'[image_generate] >> got response == 200 ... building json ... {response}')
+                    res_json = response.json()    
+                    print(f'[image_generate] >> got res_json ... {res_json}')
+                    logging.info(f'[image_generate] >> got res_json ... {res_json}')
+
+                    if res_json["result_data"] == "ok":
+                        print(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
+                        logging.info(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
+            
+                        response = requests.post(IMAGE_URL, json={
+                            "method": "generate_image",
+                            "image_model": "stabilityai/stable-diffusion-2"",
+                            "image_prompt": prompt,
+                            "image_device": "cuda",
+                            "image_compute_type": "torch.float16"
+                        })
+
+                        print(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
+                        logging.info(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
+                        
+                        res_json = response.json()
+        
+                        print(f'[image_generate] >> #22222 got res_json ... {res_json}')
+                        logging.info(f'[image_generate] >> #22222 got res_json ... {res_json}')   
+                        print(f'[image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
+                        logging.info(f'[image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
+                        
+                        if res_json["result_status"] == 200:
+                            return f'{res_json["result_data"]["output_path"]}'
+                        else: 
+                            return f'{DEFAULT_IMAGE}'
+                    else:
+                        print('[image_generate] ERROR IMAGE SERVER DOWN!?')
+                        logging.info('[image_generate] ERROR IMAGE SERVER DOWN!?')
+                        return f'{DEFAULT_IMAGE}'
+
+            except Exception as e:
+                return f'Error: {e}'
 
     except Exception as e:
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
