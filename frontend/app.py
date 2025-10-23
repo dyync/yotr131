@@ -3612,7 +3612,7 @@ if __name__ == "__main__":
                                 response = requests.post(IMAGE_URL, json={
                                     "method": "generate_image",
                                     "image_model": "stabilityai/stable-diffusion-2",
-                                    "prompt": req_data["prompt"],
+                                    "image_prompt": req_data["prompt"],
                                     "image_device": "cuda",
                                     "image_compute_type": "torch.float16"
                                 })
