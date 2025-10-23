@@ -2335,7 +2335,7 @@ custom_html = """
 
 def create_app():
 
-    with gr.Blocks(title="NAI9", head=custom_html) as app:
+    with gr.Blocks(title="NAI9 - UNLIMITED", head=custom_html) as app:
 
         # start
         fish_state = gr.State([])
