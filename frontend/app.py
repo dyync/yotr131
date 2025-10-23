@@ -3426,6 +3426,14 @@ if __name__ == "__main__":
                 raise HTTPException(status_code=400, detail="Only MP4 files are supported")
             return FileResponse(video_path, media_type="video/mp4")
 
+        @fastapi_app.get("/images/{image_name}")
+        async def get_api_image(image_name: str):
+            image_path = f'/tmp/{image_name}'
+            if not os.path.exists(image_path):
+                raise HTTPException(status_code=404, detail="Image not found")
+            if not image_name.lower().endswith('.png'):
+                raise HTTPException(status_code=400, detail="Only PNG files are supported")
+            return FileResponse(image_path, media_type="image/png")
 
 
 
@@ -3627,8 +3635,10 @@ if __name__ == "__main__":
                                 print(f'[api] [image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
                                 logging.info(f'[api] [image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
                                 
+                                res_api_image = f'https://nai9.com/images/{res_json["result_data"]["output_path"].split('/')[-1]}'
+
                                 if res_json["result_status"] == 200:
-                                    return f'{res_json["result_data"]["output_path"]}'
+                                    return res_api_image
                                 else: 
                                     return f'{DEFAULT_IMAGE}'
                             else:
