@@ -3437,6 +3437,7 @@ if __name__ == "__main__":
                 global VLLM_URL
                 global IMAGE_URL
                 global BACKEND_URL
+                global REQUEST_TIMEOUT
 
                 req_data = await request.json()
                 print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [api] req_data > {req_data}')
@@ -3507,25 +3508,17 @@ if __name__ == "__main__":
                             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ...')
 
 
-                        DEFAULTS_PROMPT = {
+
+
+                        response = requests.post(BACKEND_URL, json={
+                            "method": "generate",
                             "model": "Qwen/Qwen2.5-1.5B-Instruct",
                             "vllmcontainer": "container_vllm_xoo",
                             "port": 1370,
-                            "prompt": "Tell a joke",
+                            "prompt": req_data["prompt"],
                             "top_p": 0.95,
                             "temperature": 0.8,
-                            "max_tokens": 150
-                        }
-
-                        response = requests.post(BACKEND_URL, json={
-                            "method":"generate",
-                            "model":"Qwen/Qwen2.5-1.5B-Instruct",
-                            "vllmcontainer":getattr(req_params, "vllmcontainer", DEFAULTS_PROMPT["vllmcontainer"]),
-                            "port":getattr(req_params, "port", DEFAULTS_PROMPT["port"]),
-                            "prompt": req_data["prompt"],
-                            "top_p":getattr(req_params, "top_p", DEFAULTS_PROMPT["top_p"]),
-                            "temperature":getattr(req_params, "temperature", DEFAULTS_PROMPT["temperature"]),
-                            "max_tokens":getattr(req_params, "max_tokens", DEFAULTS_PROMPT["max_tokens"])
+                            "max_tokens": 250
                         }, timeout=REQUEST_TIMEOUT)
 
                         if response.status_code == 200:
@@ -3544,7 +3537,7 @@ if __name__ == "__main__":
                                 logging.info(f'!?!?!?!? no model found! reloading ... ')
                                 vllm_start_response = requests.post(BACKEND_URL, json={
                                     "method":"load",
-                                    "vllmcontainer":"container_vllm_xoo",
+                                    "vllmcontainer":,
                                     "image":"xoo4foo/zzvllm52:latest",
                                     "port":1370,
                                     "model":"Qwen/Qwen2.5-1.5B-Instruct",
@@ -3558,14 +3551,14 @@ if __name__ == "__main__":
                                 # to fix with VRAM usage von ubuntu cmds..
                                 if wait_for_vllm():
                                     response = requests.post(BACKEND_URL, json={
-                                        "method":"generate",
-                                        "model":SELECTED_MODEL_ID,
-                                        "vllmcontainer":getattr(req_params, "vllmcontainer", DEFAULTS_PROMPT["vllmcontainer"]),
-                                        "port":getattr(req_params, "port", DEFAULTS_PROMPT["port"]),
-                                        "prompt": getattr(req_params, "prompt", DEFAULTS_PROMPT["prompt"]),
-                                        "top_p":getattr(req_params, "top_p", DEFAULTS_PROMPT["top_p"]),
-                                        "temperature":getattr(req_params, "temperature", DEFAULTS_PROMPT["temperature"]),
-                                        "max_tokens":getattr(req_params, "max_tokens", DEFAULTS_PROMPT["max_tokens"])
+                                        "method": "generate",
+                                        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                                        "vllmcontainer": "container_vllm_xoo",
+                                        "port": 1370,
+                                        "prompt": req_data["prompt"],
+                                        "top_p": 0.95,
+                                        "temperature": 0.8,
+                                        "max_tokens": 250
                                     }, timeout=REQUEST_TIMEOUT)
                                 
                             return f'{res_json["result_data"]}'
