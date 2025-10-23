@@ -47,7 +47,7 @@ VIDEO_URL = f'http://container_video:{os.getenv("VIDEO_PORT")}/generatevideo'
 VIP_URL = f'http://container_video:{os.getenv("VIDEO_PORT")}/generatevip'
 TR_URL = f'http://container_tr:{os.getenv("TR_PORT")}'
 
-DEFAULT_PROMPT = "What are some fun hobbies I can try that do not require a lot of equipment or money?"
+DEFAULT_PROMPT = "You are a merchant on the Silk Road in the 13th century. Write a journal entry describing a typical day, including the sights, sounds, people you meet, and the risks you face"
 DEFAULT_IMAGE = f'/usr/src/app/video/dragon.png'
 DEFAULT_VIDEO = f'/usr/src/app/video/napoli.mp4'
 
@@ -2297,9 +2297,9 @@ custom_html = """
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <title>NAI9</title>		
-    <meta name="description" content="FREE video/image/LLM AI! No Sign-Up. No monthly subscription.">
-    <meta name="keywords" content="web application, e-commerce, social media marketing, bots, data analysis, hire coder, javascript, python, react, ai, nginx, laravel, linux">
+    <title>NAI9 - UNLIMITED</title>		
+    <meta name="description" content="UNLIMITED AI! No Sign-Up. No subscription.">
+    <meta name="keywords" content="ai video, vllm, ai 3d, diffuser, unlimited, ai chat, no sign-up, free ai">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <!-- Add multiple icon formats for better browser support -->
@@ -3425,6 +3425,251 @@ if __name__ == "__main__":
             if not video_name.lower().endswith('.mp4'):
                 raise HTTPException(status_code=400, detail="Only MP4 files are supported")
             return FileResponse(video_path, media_type="video/mp4")
+
+
+
+
+
+
+@fastapi_app.post("/api")
+async def fnapi(request: Request):
+    try:
+        global VLLM_URL
+        global IMAGE_URL
+        global BACKEND_URL
+
+        req_data = await request.json()
+        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [api] req_data > {req_data}')
+        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [api] req_data > {req_data}')
+        
+        if req_data["method"] == "vllm":
+            
+
+            try:
+                
+
+                response = None
+                try:
+                    response = requests.post(VLLM_URL, json={
+                        "method": "status"
+                    }, timeout=600)
+                except requests.RequestException as e:
+                    print(f'[api] [llm_prompt] >> request to VLLM_URL failed: {e} ')
+                    logging.info(f'[api] [llm_prompt] >> request to VLLM_URL failed: {e}')
+
+                    container_vllm_xoo_restart_response = requests.post(BACKEND_URL, json={
+                        "method":"restart",
+                        "model":"container_vllm_xoo"
+                    }, timeout=600)
+                    print(f'[api] [llm_prompt] >> container_vllm_xoo_restart_response: {container_vllm_xoo_restart_response}')
+                    logging.info(f'[api] [llm_prompt] >> container_vllm_xoo_restart_response: {container_vllm_xoo_restart_response}')
+
+                    time.sleep(20)
+
+
+
+                if response and response.status_code == 200:       
+                    print(f'[api] [llm_prompt] >> got response == 200 ... {response}')
+                    logging.info(f'[api] [llm_prompt] >> got response == 200 ... {response}')
+                else:
+                    
+                    print(f'[api] [llm_prompt] >> got response != 200 ... stopping video ...')
+                    logging.info(f'[api] [llm_prompt] >> got response != 200 ... stopping video ...')
+                    container_video_stop_response = requests.post(BACKEND_URL, json={
+                        "method":"restart",
+                        "model":"container_video"
+                    }, timeout=600)
+                    print(f'[api] [llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
+                    logging.info(f'[api] [llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
+
+
+                    response = requests.post(VLLM_URL, json={
+                        "method": "status"
+                    }, timeout=600)
+
+                    print(f'[api] [llm_prompt] vllm status response: {response} ...')
+                    logging.info(f'[api] [llm_prompt] vllm status response: {response} ...')
+
+
+                    print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ LOAD MODEL VLLM XOO ...')
+                    vllm_start_response = requests.post(BACKEND_URL, json={
+                        "method":"load",
+                        "vllmcontainer":"container_vllm_xoo",
+                        "image":"xoo4foo/zzvllm52:latest",
+                        "port":1370,
+                        "model":"Qwen/Qwen2.5-1.5B-Instruct",
+                        "tensor_parallel_size":1,
+                        "gpu_memory_utilization":0.87,
+                        "max_model_len":4096
+                    }, timeout=60)
+
+                    print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ...')
+                    logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ...')
+
+
+                DEFAULTS_PROMPT = {
+                    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                    "vllmcontainer": "container_vllm_xoo",
+                    "port": 1370,
+                    "prompt": "Tell a joke",
+                    "top_p": 0.95,
+                    "temperature": 0.8,
+                    "max_tokens": 150
+                }
+
+                response = requests.post(BACKEND_URL, json={
+                    "method":"generate",
+                    "model":"Qwen/Qwen2.5-1.5B-Instruct",
+                    "vllmcontainer":getattr(req_params, "vllmcontainer", DEFAULTS_PROMPT["vllmcontainer"]),
+                    "port":getattr(req_params, "port", DEFAULTS_PROMPT["port"]),
+                    "prompt": req_data["prompt"],
+                    "top_p":getattr(req_params, "top_p", DEFAULTS_PROMPT["top_p"]),
+                    "temperature":getattr(req_params, "temperature", DEFAULTS_PROMPT["temperature"]),
+                    "max_tokens":getattr(req_params, "max_tokens", DEFAULTS_PROMPT["max_tokens"])
+                }, timeout=REQUEST_TIMEOUT)
+
+                if response.status_code == 200:
+                    print(f' !?!?!?!? [api] [llm_prompt] got response == 200 building json ... {response} ')
+                    logging.info(f'!?!?!?!? [api] [llm_prompt] got response == 200 building json ...  {response} ')
+                    res_json = response.json()        
+                    print(f' !?!?!?!? [api] [llm_prompt] GOT RES_JSON: llm_prompt SELECTED_MODEL_ID: {res_json} ')
+                    logging.info(f'!?!?!?!? [api] [llm_prompt] GOT RES_JSON: {res_json} ')
+                    # to fix 200 to 400 in xoo image
+                    if res_json["result_status"] != 200:
+                        print(f' !?!?!?!? [api] [llm_prompt] res_json["result_status"] != 200: {res_json} ')
+                        logging.exception(f'[api] [llm_prompt] Response Error: {res_json["result_data"]}')
+                        return f'{res_json}'
+                    if 'No model loaded' in res_json["result_data"]:
+                        print(f' !?!?!?!? [api] [llm_prompt] no model found! reloading ... ')
+                        logging.info(f'!?!?!?!? no model found! reloading ... ')
+                        vllm_start_response = requests.post(BACKEND_URL, json={
+                            "method":"load",
+                            "vllmcontainer":"container_vllm_xoo",
+                            "image":"xoo4foo/zzvllm52:latest",
+                            "port":1370,
+                            "model":"Qwen/Qwen2.5-1.5B-Instruct",
+                            "tensor_parallel_size":1,
+                            "gpu_memory_utilization":0.7,
+                            "max_model_len":4096
+                        }, timeout=60)
+
+                        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ... trying to prompt again in 30 sec ..')
+                        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ... trying to prompt again in 30 sec ..')
+                        # to fix with VRAM usage von ubuntu cmds..
+                        if wait_for_vllm():
+                            response = requests.post(BACKEND_URL, json={
+                                "method":"generate",
+                                "model":SELECTED_MODEL_ID,
+                                "vllmcontainer":getattr(req_params, "vllmcontainer", DEFAULTS_PROMPT["vllmcontainer"]),
+                                "port":getattr(req_params, "port", DEFAULTS_PROMPT["port"]),
+                                "prompt": getattr(req_params, "prompt", DEFAULTS_PROMPT["prompt"]),
+                                "top_p":getattr(req_params, "top_p", DEFAULTS_PROMPT["top_p"]),
+                                "temperature":getattr(req_params, "temperature", DEFAULTS_PROMPT["temperature"]),
+                                "max_tokens":getattr(req_params, "max_tokens", DEFAULTS_PROMPT["max_tokens"])
+                            }, timeout=REQUEST_TIMEOUT)
+                        
+                    return f'{res_json["result_data"]}'
+                else:
+                    logging.exception(f'[api] [llm_prompt] Request Error: {response}')
+                    return f'Request Error: {response}'
+            
+            except Exception as e:
+                logging.exception(f'Exception occured: {e}', exc_info=True)
+                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
+                return f'{e}'
+
+
+
+
+
+
+
+
+        
+        if req_data["method"] == "image":
+            
+            try:
+
+
+                print(f'[api] [image_generate] starting ...')
+                logging.info(f'[api] [image_generate] starting ...')
+                vllm_stop_response = requests.post(BACKEND_URL, json={
+                    "method":"stop",
+                    "model":"container_vllm_xoo"
+                }, timeout=60)
+
+
+                print(f'[api] [image_generate] vllm_stop_response: {vllm_stop_response} ...')
+                logging.info(f'[api] [image_generate] vllm_stop_response: {vllm_stop_response} ...')
+
+
+                print(f'[api] [image_generate] IMAGE_URL ... {IMAGE_URL}')
+                logging.info(f'[api] [image_generate] IMAGE_URL ... {IMAGE_URL}')
+
+                print(f'[api] [image_generate] getting status ... ')
+                logging.info(f'[api] [image_generate] getting status ... ')
+                
+                response = requests.post(IMAGE_URL, json={
+                    "method": "status"
+                }, timeout=600)
+
+                if response.status_code == 200:          
+                    print(f'[api] [image_generate] >> got response == 200 ... building json ... {response}')
+                    logging.info(f'[api] [image_generate] >> got response == 200 ... building json ... {response}')
+                    res_json = response.json()    
+                    print(f'[api] [image_generate] >> got res_json ... {res_json}')
+                    logging.info(f'[api] [image_generate] >> got res_json ... {res_json}')
+
+                    if res_json["result_data"] == "ok":
+                        print(f'[api] [image_generate] >> status: "ok" ... starting to generate image .... ')
+                        logging.info(f'[api] [image_generate] >> status: "ok" ... starting to generate image .... ')
+            
+                        response = requests.post(IMAGE_URL, json={
+                            "method": "generate_image",
+                            "image_model": "stabilityai/stable-diffusion-2",
+                            "prompt": req_data["prompt"],
+                            "image_device": "cuda",
+                            "image_compute_type": "torch.float16"
+                        })
+
+                        print(f'[api] [image_generate] >> got response #22222 == 200 ... building json ... {response}')
+                        logging.info(f'[api] [image_generate] >> got response #22222 == 200 ... building json ... {response}')
+                        
+                        res_json = response.json()
+        
+                        print(f'[api] [image_generate] >> #22222 got res_json ... {res_json}')
+                        logging.info(f'[api] [image_generate] >> #22222 got res_json ... {res_json}')   
+                        print(f'[api] [image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
+                        logging.info(f'[api] [image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
+                        
+                        if res_json["result_status"] == 200:
+                            return f'{res_json["result_data"]["output_path"]}'
+                        else: 
+                            return f'{DEFAULT_IMAGE}'
+                    else:
+                        print('[api] [image_generate] ERROR IMAGE SERVER DOWN!?')
+                        logging.info('[api] [image_generate] ERROR IMAGE SERVER DOWN!?')
+                        return f'{DEFAULT_IMAGE}'
+
+            except Exception as e:
+                return f'Error: {e}'
+
+    except Exception as e:
+        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
+        return JSONResponse({"result_status": 520, "result_data": f'{e}'})
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
         fastapi_app = gr.mount_gradio_app(fastapi_app, app, path="/")

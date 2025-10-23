@@ -600,75 +600,75 @@ async def root():
 
 
 
-@app.post("/api")
-async def fnapi(request: Request):
-    try:
-        VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}/status'
-        IMAGE_URL = f'http://container_video:{os.getenv("VIDEO_PORT")}/generateimage'
+# @app.post("/api")
+# async def fnapi(request: Request):
+#     try:
+#         VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}/status'
+#         IMAGE_URL = f'http://container_video:{os.getenv("VIDEO_PORT")}/generateimage'
 
-        req_data = await request.json()
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [docker] req_data > {req_data}')
-        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [docker] req_data > {req_data}')
+#         req_data = await request.json()
+#         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [docker] req_data > {req_data}')
+#         logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [docker] req_data > {req_data}')
         
-        if req_data["method"] == "vllm":
+#         if req_data["method"] == "vllm":
             
-            try:
-                response = None
-                try:
-                    response = requests.post(VLLM_URL, json={
-                        "method": "status"
-                    }, timeout=600)
-                except requests.RequestException as e:
-                    print(f'[llm_prompt] >> request to VLLM_URL failed: {e} ')
-                    logging.info(f'[llm_prompt] >> request to VLLM_URL failed: {e}')
-                    container_vllm_xoo_restart_response = client.containers.get("container_vllm_xoo")
-                    container_vllm_xoo_restart_response.restart()
+#             try:
+#                 response = None
+#                 try:
+#                     response = requests.post(VLLM_URL, json={
+#                         "method": "status"
+#                     }, timeout=600)
+#                 except requests.RequestException as e:
+#                     print(f'[llm_prompt] >> request to VLLM_URL failed: {e} ')
+#                     logging.info(f'[llm_prompt] >> request to VLLM_URL failed: {e}')
+#                     container_vllm_xoo_restart_response = client.containers.get("container_vllm_xoo")
+#                     container_vllm_xoo_restart_response.restart()
 
-                    print(f'[llm_prompt] >> container_vllm_xoo_restart_response: {container_vllm_xoo_restart_response}')
-                    logging.info(f'[llm_prompt] >> container_vllm_xoo_restart_response: {container_vllm_xoo_restart_response}')
+#                     print(f'[llm_prompt] >> container_vllm_xoo_restart_response: {container_vllm_xoo_restart_response}')
+#                     logging.info(f'[llm_prompt] >> container_vllm_xoo_restart_response: {container_vllm_xoo_restart_response}')
 
-                    time.sleep(20)
-
-
-
-                if response and response.status_code == 200:       
-                    print(f'[llm_prompt] >> got response == 200 ... {response}')
-                    logging.info(f'[llm_prompt] >> got response == 200 ... {response}')
-                else:
+#                     time.sleep(20)
 
 
 
-                    print(f'[llm_prompt] >> got response != 200 ... restart video ...')
-                    logging.info(f'[llm_prompt] >> got response != 200 ... restart video ...')
-
-
-                    req_container = client.containers.get("container_video")
-                    req_container.restart()
-
-
-                    response = requests.post(VLLM_URL, json={
-                        "method": "status"
-                    }, timeout=600)
-
-                    print(f'[llm_prompt] vllm status response: {response} ...')
-                    logging.info(f'[llm_prompt] vllm status response: {response} ...')
+#                 if response and response.status_code == 200:       
+#                     print(f'[llm_prompt] >> got response == 200 ... {response}')
+#                     logging.info(f'[llm_prompt] >> got response == 200 ... {response}')
+#                 else:
 
 
 
+#                     print(f'[llm_prompt] >> got response != 200 ... restart video ...')
+#                     logging.info(f'[llm_prompt] >> got response != 200 ... restart video ...')
 
 
-                    print(f'  * ! * ! *  stopping all vllm containers ....')
-                    res_stop_vllm_container = await stop_vllm_container()
-                    print(f'  * ! * ! *  stopping all vllm containers stopped! -> {res_stop_vllm_container}')
+#                     req_container = client.containers.get("container_video")
+#                     req_container.restart()
+
+
+#                     response = requests.post(VLLM_URL, json={
+#                         "method": "status"
+#                     }, timeout=600)
+
+#                     print(f'[llm_prompt] vllm status response: {response} ...')
+#                     logging.info(f'[llm_prompt] vllm status response: {response} ...')
+
+
+
+
+
+#                     print(f'  * ! * ! *  stopping all vllm containers ....')
+#                     res_stop_vllm_container = await stop_vllm_container()
+#                     print(f'  * ! * ! *  stopping all vllm containers stopped! -> {res_stop_vllm_container}')
 
                     
-                    print(f' * ! * ! * starting requested container .... ({"container_vllm_xoo"}) .....  ')
-                    req_container = client.containers.get("container_vllm_xoo")
-                    print(f' * ! * ! * found   req_container: {req_container} ')
-                    print(f'  * ! * ! *  starting container ({"container_vllm_xoo"}) again ...')
-                    req_container.start()
-                    print(f'  * ! * ! *  req_container started @ {datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}')
-                    print(f'  * ! * ! *  checking if status running')
+#                     print(f' * ! * ! * starting requested container .... ({"container_vllm_xoo"}) .....  ')
+#                     req_container = client.containers.get("container_vllm_xoo")
+#                     print(f' * ! * ! * found   req_container: {req_container} ')
+#                     print(f'  * ! * ! *  starting container ({"container_vllm_xoo"}) again ...')
+#                     req_container.start()
+#                     print(f'  * ! * ! *  req_container started @ {datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}')
+#                     print(f'  * ! * ! *  checking if status running')
 
 
 
@@ -682,93 +682,93 @@ async def fnapi(request: Request):
 
 
 
-                    # checking if container has been started 
-                    for i in range(5):
-                        print(f'  * ! * ! *  i -> {i}')   
-                        print(f'  * ! * ! *  reloading ....')    
-                        req_container.reload()
-                        print(f'  * ! * ! *  reloaded!')
-                        print(f'  * ! * ! *  req_container.status -> {req_container.status}')  
-                        if req_container.status == 'running':                        
-                            print(f'  * ! * ! *  SIIIIIIIIIIIIIIIII containorador esta corriendoo! -> breeak')
-                            break
-                        else:
-                            print(f'  * ! * ! *  NOOOOOOOOO EL CONTANIDOR NO ESTA CORRIENDO !!! VAMO ZZZZZZZZZ zzzzzzzz 5 sec')
-                            time.sleep(5)
+#                     # checking if container has been started 
+#                     for i in range(5):
+#                         print(f'  * ! * ! *  i -> {i}')   
+#                         print(f'  * ! * ! *  reloading ....')    
+#                         req_container.reload()
+#                         print(f'  * ! * ! *  reloaded!')
+#                         print(f'  * ! * ! *  req_container.status -> {req_container.status}')  
+#                         if req_container.status == 'running':                        
+#                             print(f'  * ! * ! *  SIIIIIIIIIIIIIIIII containorador esta corriendoo! -> breeak')
+#                             break
+#                         else:
+#                             print(f'  * ! * ! *  NOOOOOOOOO EL CONTANIDOR NO ESTA CORRIENDO !!! VAMO ZZZZZZZZZ zzzzzzzz 5 sec')
+#                             time.sleep(5)
                         
-                    print(f'  * ! * ! *  VALE VALE Q PASA ....')  
-                    container_name_test1 = req_container.attrs['Name']
-                    print(f'  * ! * ! *  container_name_test1 -> {container_name_test1}')   
-                    container_name_test2 = req_container.attrs.get('Name', 'DefaultName')  
-                    print(f'  * ! * ! *  container_name_test2 -> {container_name_test2}')
+#                     print(f'  * ! * ! *  VALE VALE Q PASA ....')  
+#                     container_name_test1 = req_container.attrs['Name']
+#                     print(f'  * ! * ! *  container_name_test1 -> {container_name_test1}')   
+#                     container_name_test2 = req_container.attrs.get('Name', 'DefaultName')  
+#                     print(f'  * ! * ! *  container_name_test2 -> {container_name_test2}')
 
-                    VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}'
-                    print(f'  * ! * ! * VLLM_URL -> {VLLM_URL} .... checking /status .....')
-                    try:
-                        res_status = requests.get(f'{VLLM_URL}/status', timeout=10)
-                        print(f'  * ! * ! * res_status -> {res_status}')
-                    except Exception as e:
-                        print(f'  * ! * ! * Error checking status: {str(e)}')
+#                     VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}'
+#                     print(f'  * ! * ! * VLLM_URL -> {VLLM_URL} .... checking /status .....')
+#                     try:
+#                         res_status = requests.get(f'{VLLM_URL}/status', timeout=10)
+#                         print(f'  * ! * ! * res_status -> {res_status}')
+#                     except Exception as e:
+#                         print(f'  * ! * ! * Error checking status: {str(e)}')
                         
-                    print(f'  * ! * ! * safety sleep 20 sec')
-                    time.sleep(20)
-                    print(f'  * ! * ! * awake!')
+#                     print(f'  * ! * ! * safety sleep 20 sec')
+#                     time.sleep(20)
+#                     print(f'  * ! * ! * awake!')
 
                     
-                    try:
-                        response = requests.post(f'{VLLM_URL}/vllm', json={
-                            "req_type":"load",
-                            "model":"Qwen/Qwen2.5-1.5B-Instruct",
-                            "tensor_parallel_size":1,
-                            "gpu_memory_utilization":0.7,
-                            "max_model_len":4096
-                        })
+#                     try:
+#                         response = requests.post(f'{VLLM_URL}/vllm', json={
+#                             "req_type":"load",
+#                             "model":"Qwen/Qwen2.5-1.5B-Instruct",
+#                             "tensor_parallel_size":1,
+#                             "gpu_memory_utilization":0.7,
+#                             "max_model_len":4096
+#                         })
                         
-                        print(f' * ! * ! * trying to load ....  3 response {response}')
+#                         print(f' * ! * ! * trying to load ....  3 response {response}')
                         
-                        if response.status_code == 200:
-                            print(f' * ! * ! * trying to load ....  4 status_code: {response.status_code}')
+#                         if response.status_code == 200:
+#                             print(f' * ! * ! * trying to load ....  4 status_code: {response.status_code}')
                             
-                            response_json = response.json()
-                            print(f' * ! * ! * trying to load ....  5 response_json: {response_json}')
-                            print(f' * ! * ! * trying to load ....  6 response_json["result_data"]: {response_json["result_data"]}')
-                            return JSONResponse({"result_status": 200, "result_data": f'{response_json["result_data"]}'})
-                        else:
-                            print(f' * ! * ! * trying to load .... 7 ERRRRR')
-                            return JSONResponse({"result_status": 520, "result_data": f'ERRRRRR'})
+#                             response_json = response.json()
+#                             print(f' * ! * ! * trying to load ....  5 response_json: {response_json}')
+#                             print(f' * ! * ! * trying to load ....  6 response_json["result_data"]: {response_json["result_data"]}')
+#                             return JSONResponse({"result_status": 200, "result_data": f'{response_json["result_data"]}'})
+#                         else:
+#                             print(f' * ! * ! * trying to load .... 7 ERRRRR')
+#                             return JSONResponse({"result_status": 520, "result_data": f'ERRRRRR'})
                 
-                    except Exception as e:
-                            print(f' * ! * ! * trying to load .... 8 ERRRRR')
-                            return JSONResponse({"result_status": 520, "result_data": f'ERRRRRR 8'}) 
+#                     except Exception as e:
+#                             print(f' * ! * ! * trying to load .... 8 ERRRRR')
+#                             return JSONResponse({"result_status": 520, "result_data": f'ERRRRRR 8'}) 
                             
-                VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}/vllm'
-                print(f'trying request vllm with da URL: {VLLM_URL}')
-                try:
-                    response = requests.post(VLLM_URL, json={
-                        "req_type":"generate",
-                        "prompt":req_data["prompt"],
-                        "temperature":0.8,
-                        "top_p":0.95,
-                        "max_tokens":250
-                    })
-                    if response.status_code == 200:
-                        logging.info(f' [docker]  status_code: {response.status_code}') 
-                        response_json = response.json()
-                        logging.info(f' [docker]  response_json: {response_json}') 
-                        response_json["result_data"] = response_json["result_data"]
-                        return JSONResponse({"result_status": 200, "result_data": f'{response_json["result_data"]}'})
-                    else:
-                        logging.info(f' [docker] response: {response}')
-                        return JSONResponse({"result_status": 520, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
+#                 VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}/vllm'
+#                 print(f'trying request vllm with da URL: {VLLM_URL}')
+#                 try:
+#                     response = requests.post(VLLM_URL, json={
+#                         "req_type":"generate",
+#                         "prompt":req_data["prompt"],
+#                         "temperature":0.8,
+#                         "top_p":0.95,
+#                         "max_tokens":250
+#                     })
+#                     if response.status_code == 200:
+#                         logging.info(f' [docker]  status_code: {response.status_code}') 
+#                         response_json = response.json()
+#                         logging.info(f' [docker]  response_json: {response_json}') 
+#                         response_json["result_data"] = response_json["result_data"]
+#                         return JSONResponse({"result_status": 200, "result_data": f'{response_json["result_data"]}'})
+#                     else:
+#                         logging.info(f' [docker] response: {response}')
+#                         return JSONResponse({"result_status": 520, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
                 
-                except Exception as e:
-                    print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-                    return JSONResponse({"result_status": 520, "result_data": f'err {str(e)}'})
+#                 except Exception as e:
+#                     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
+#                     return JSONResponse({"result_status": 520, "result_data": f'err {str(e)}'})
 
 
-            except Exception as e:
-                print(f' * ! * ! * trying to load .... 9 ERRRRR')
-                return JSONResponse({"result_status": 599, "result_data": f'ERRRRRR 8'})
+#             except Exception as e:
+#                 print(f' * ! * ! * trying to load .... 9 ERRRRR')
+#                 return JSONResponse({"result_status": 599, "result_data": f'ERRRRRR 8'})
 
 
 
@@ -778,88 +778,88 @@ async def fnapi(request: Request):
 
 
                 
-                print(f'[llm_prompt] >> got response != 200 ... stopping video ...')
-                logging.info(f'[llm_prompt] >> got response != 200 ... stopping video ...')
-                container_video_stop_response = requests.post(BACKEND_URL, json={
-                    "method":"restart",
-                    "model":"container_video"
-                }, timeout=600)
-                print(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
-                logging.info(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
+#                 print(f'[llm_prompt] >> got response != 200 ... stopping video ...')
+#                 logging.info(f'[llm_prompt] >> got response != 200 ... stopping video ...')
+#                 container_video_stop_response = requests.post(BACKEND_URL, json={
+#                     "method":"restart",
+#                     "model":"container_video"
+#                 }, timeout=600)
+#                 print(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
+#                 logging.info(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
 
 
-                response = requests.post(VLLM_URL, json={
-                    "method": "status"
-                }, timeout=600)
+#                 response = requests.post(VLLM_URL, json={
+#                     "method": "status"
+#                 }, timeout=600)
 
-            print(f'[llm_prompt] vllm status response: {response} ...')
-            logging.info(f'[llm_prompt] vllm status response: {response} ...')
+#             print(f'[llm_prompt] vllm status response: {response} ...')
+#             logging.info(f'[llm_prompt] vllm status response: {response} ...')
 
         
-        if req_data["method"] == "image":
+#         if req_data["method"] == "image":
             
-            try:
+#             try:
 
 
-                print(f'[image_generate] starting ...')
-                logging.info(f'[image_generate] starting ...')
-                container_vllm_xoo = client.containers.get("container_vllm_xoo")
-                container_vllm_xoo.stop()
-                print(f'[image_generate] xoo stopped! ...')
-                logging.info(f'[image_generate] xoo stopped! ...')
+#                 print(f'[image_generate] starting ...')
+#                 logging.info(f'[image_generate] starting ...')
+#                 container_vllm_xoo = client.containers.get("container_vllm_xoo")
+#                 container_vllm_xoo.stop()
+#                 print(f'[image_generate] xoo stopped! ...')
+#                 logging.info(f'[image_generate] xoo stopped! ...')
 
 
-                print(f'[image_generate] getting status ... ')
-                logging.info(f'[image_generate] getting status ... ')
+#                 print(f'[image_generate] getting status ... ')
+#                 logging.info(f'[image_generate] getting status ... ')
                 
-                response = requests.post(IMAGE_URL, json={
-                    "method": "status"
-                }, timeout=600)
+#                 response = requests.post(IMAGE_URL, json={
+#                     "method": "status"
+#                 }, timeout=600)
 
-                if response.status_code == 200:          
-                    print(f'[image_generate] >> got response == 200 ... building json ... {response}')
-                    logging.info(f'[image_generate] >> got response == 200 ... building json ... {response}')
-                    res_json = response.json()    
-                    print(f'[image_generate] >> got res_json ... {res_json}')
-                    logging.info(f'[image_generate] >> got res_json ... {res_json}')
+#                 if response.status_code == 200:          
+#                     print(f'[image_generate] >> got response == 200 ... building json ... {response}')
+#                     logging.info(f'[image_generate] >> got response == 200 ... building json ... {response}')
+#                     res_json = response.json()    
+#                     print(f'[image_generate] >> got res_json ... {res_json}')
+#                     logging.info(f'[image_generate] >> got res_json ... {res_json}')
 
-                    if res_json["result_data"] == "ok":
-                        print(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
-                        logging.info(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
+#                     if res_json["result_data"] == "ok":
+#                         print(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
+#                         logging.info(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
             
-                        response = requests.post(IMAGE_URL, json={
-                            "method": "generate_image",
-                            "image_model": "stabilityai/stable-diffusion-2",
-                            "prompt": req_data["prompt"],
-                            "image_device": "cuda",
-                            "image_compute_type": "torch.float16"
-                        })
+#                         response = requests.post(IMAGE_URL, json={
+#                             "method": "generate_image",
+#                             "image_model": "stabilityai/stable-diffusion-2",
+#                             "prompt": req_data["prompt"],
+#                             "image_device": "cuda",
+#                             "image_compute_type": "torch.float16"
+#                         })
 
-                        print(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
-                        logging.info(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
+#                         print(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
+#                         logging.info(f'[image_generate] >> got response #22222 == 200 ... building json ... {response}')
                         
-                        res_json = response.json()
+#                         res_json = response.json()
         
-                        print(f'[image_generate] >> #22222 got res_json ... {res_json}')
-                        logging.info(f'[image_generate] >> #22222 got res_json ... {res_json}')   
-                        print(f'[image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
-                        logging.info(f'[image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
+#                         print(f'[image_generate] >> #22222 got res_json ... {res_json}')
+#                         logging.info(f'[image_generate] >> #22222 got res_json ... {res_json}')   
+#                         print(f'[image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
+#                         logging.info(f'[image_generate] >> #22222 got res_json["result_data"]["output_path"] ... {res_json["result_data"]["output_path"]}')
                         
-                        if res_json["result_status"] == 200:
-                            return f'{res_json["result_data"]["output_path"]}'
-                        else: 
-                            return f'{DEFAULT_IMAGE}'
-                    else:
-                        print('[image_generate] ERROR IMAGE SERVER DOWN!?')
-                        logging.info('[image_generate] ERROR IMAGE SERVER DOWN!?')
-                        return f'{DEFAULT_IMAGE}'
+#                         if res_json["result_status"] == 200:
+#                             return f'{res_json["result_data"]["output_path"]}'
+#                         else: 
+#                             return f'{DEFAULT_IMAGE}'
+#                     else:
+#                         print('[image_generate] ERROR IMAGE SERVER DOWN!?')
+#                         logging.info('[image_generate] ERROR IMAGE SERVER DOWN!?')
+#                         return f'{DEFAULT_IMAGE}'
 
-            except Exception as e:
-                return f'Error: {e}'
+#             except Exception as e:
+#                 return f'Error: {e}'
 
-    except Exception as e:
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-        return JSONResponse({"result_status": 520, "result_data": f'{e}'})
+#     except Exception as e:
+#         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
+#         return JSONResponse({"result_status": 520, "result_data": f'{e}'})
 
 @app.post("/docker")
 async def fndocker(request: Request):
