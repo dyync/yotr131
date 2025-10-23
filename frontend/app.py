@@ -3536,14 +3536,14 @@ if __name__ == "__main__":
                                 print(f' !?!?!?!? [api] [llm_prompt] no model found! reloading ... ')
                                 logging.info(f'!?!?!?!? no model found! reloading ... ')
                                 vllm_start_response = requests.post(BACKEND_URL, json={
-                                    "method":"load",
-                                    "vllmcontainer":,
-                                    "image":"xoo4foo/zzvllm52:latest",
-                                    "port":1370,
-                                    "model":"Qwen/Qwen2.5-1.5B-Instruct",
-                                    "tensor_parallel_size":1,
-                                    "gpu_memory_utilization":0.7,
-                                    "max_model_len":4096
+                                    "method": "load",
+                                    "vllmcontainer": "container_vllm_xoo",
+                                    "image": "xoo4foo/zzvllm52:latest",
+                                    "port": 1370,
+                                    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+                                    "tensor_parallel_size": 1,
+                                    "gpu_memory_utilization": 0.7,
+                                    "max_model_len": 4096
                                 }, timeout=60)
 
                                 print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ VLLM START RES: {vllm_start_response} ... trying to prompt again in 30 sec ..')
