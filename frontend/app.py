@@ -1109,6 +1109,11 @@ def image_generate(image_model,image_prompt,image_device,image_compute_type):
 
         print(f'[image_generate] starting ...')
         logging.info(f'[image_generate] starting ...')
+        tr_stop_response = requests.post(BACKEND_URL, json={
+            "method":"restart",
+            "model":"container_tr"
+        }, timeout=60)
+
         vllm_stop_response = requests.post(BACKEND_URL, json={
             "method":"stop",
             "model":"container_vllm_xoo"
@@ -1194,7 +1199,10 @@ def video_input_generate(video_input_toggle,video_input_prompt,video_input_uploa
 
 
 
-
+            tr_stop_response = requests.post(BACKEND_URL, json={
+                "method":"restart",
+                "model":"container_tr"
+            }, timeout=60)
             vllm_stop_response = requests.post(BACKEND_URL, json={
                 "method":"stop",
                 "model":"container_vllm_xoo"
@@ -1299,7 +1307,10 @@ def video_generate(video_image,video_input_prompt,video_model,video_device,video
         print(f'[video_generate] video_input_prompt_clean_to_filename: {video_input_prompt_clean_to_filename} ...')
         logging.info(f'[video_generate] video_input_prompt_clean_to_filename: {video_input_prompt_clean_to_filename} ...')
 
-
+        tr_stop_response = requests.post(BACKEND_URL, json={
+            "method":"restart",
+            "model":"container_tr"
+        }, timeout=60)
         vllm_stop_response = requests.post(BACKEND_URL, json={
             "method":"stop",
             "model":"container_vllm_xoo"
@@ -2055,7 +2066,10 @@ def llm_prompt(*params):
             print(f'[llm_prompt] >> got response == 200 ... {response}')
             logging.info(f'[llm_prompt] >> got response == 200 ... {response}')
         else:
-            
+            tr_stop_response = requests.post(BACKEND_URL, json={
+                "method":"restart",
+                "model":"container_tr"
+            }, timeout=60)
             print(f'[llm_prompt] >> got response != 200 ... stopping video ...')
             logging.info(f'[llm_prompt] >> got response != 200 ... stopping video ...')
             container_video_stop_response = requests.post(BACKEND_URL, json={
@@ -3481,7 +3495,10 @@ if __name__ == "__main__":
                             print(f'[api] [llm_prompt] >> got response == 200 ... {response}')
                             logging.info(f'[api] [llm_prompt] >> got response == 200 ... {response}')
                         else:
-                            
+                            tr_stop_response = requests.post(BACKEND_URL, json={
+                                "method":"restart",
+                                "model":"container_tr"
+                            }, timeout=60)
                             print(f'[api] [llm_prompt] >> got response != 200 ... stopping video ...')
                             logging.info(f'[api] [llm_prompt] >> got response != 200 ... stopping video ...')
                             container_video_stop_response = requests.post(BACKEND_URL, json={
@@ -3583,7 +3600,10 @@ if __name__ == "__main__":
                     
                     try:
 
-
+                        tr_stop_response = requests.post(BACKEND_URL, json={
+                            "method":"restart",
+                            "model":"container_tr"
+                        }, timeout=60)
                         print(f'[api] [image_generate] starting ...')
                         logging.info(f'[api] [image_generate] starting ...')
                         vllm_stop_response = requests.post(BACKEND_URL, json={
