@@ -2898,7 +2898,7 @@ def create_app():
                 gpu_dataframe = gr.Dataframe()
             with gr.Accordion(("Disk information"), open=False) as acc_disk_dataframe:
                 disk_dataframe = gr.Dataframe()
-            with gr.Accordion(("Pipeline information"), open=False) as acc_vllm_dataframe:
+            with gr.Accordion(("Pipeline information"), open=False, visible=False) as acc_vllm_dataframe:
                 vllm_dataframe = gr.Dataframe()
             with gr.Accordion(("fish information"), open=False, visible=False) as acc_fish_dataframe:
                 fish_dataframe = gr.Dataframe()
